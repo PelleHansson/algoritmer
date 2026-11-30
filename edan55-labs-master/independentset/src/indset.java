@@ -108,11 +108,11 @@ public class indset {
 
         int result = 0;
         count = 0;
-        //result = R0(graph);
-        //System.out.println("R0: " + result  + ", calls: " + count + ", log: " + Math.log(count));
+        result = R0(graph);
+        System.out.println("R0: " + result  + ", calls: " + count + ", log: " + Math.log(count));
         //count = 0;
-        result = R1(graph);
-        System.out.println("R1: " + result + ", calls: " + count + ", log: " + Math.log(count));
+        //result = R1(graph);
+        //System.out.println("R1: " + result + ", calls: " + count + ", log: " + Math.log(count));
         //result = R2(graph);
         //System.out.println("R2: " + result + ", calls: " + count + ", log: " + Math.log(count));     
     }
