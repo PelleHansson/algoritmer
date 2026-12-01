@@ -4,8 +4,9 @@ import java.util.*;
 public class treewidth {
     static class Node {
         
-        List<Integer> bag;
+        List<Integer> bag;  
         List<Node> children = new ArrayList<>();
+        
 
         Map<Integer, Integer> score = new HashMap<>();
 
@@ -13,26 +14,10 @@ public class treewidth {
             this.bag =  new ArrayList<>(bag);
         }
     }
-    static List<Set<Integer>> subsets(Set<Integer> bag) {
-        List<Set<Integer>> result = new ArrayList<>();
-        result.add(new HashSet<>());
-        
-        for (int v : bag) {
-            int size = result.size();
-
-            for (int i = 0; i < size; i++) {
-                Set<Integer> copy = new HashSet<>(result.get(i));
-                copy.add(v);
-                result.add(copy);
-            }
-        }
-
-        return result;
-    }
 
     static boolean independent(int mask, Node node, Map<Integer, Set<Integer>> graph) {
         for (int i = 0; i < node.bag.size(); i++) {
-            if ((mask & (1 << i)) != 0) {
+            if ((mask & (1 << i)) != 0) { 
                 int v = node.bag.get(i);
                 for (int j = i + 1; j < node.bag.size(); j++) {
                     if ((mask & (1 << j)) != 0) {
@@ -59,15 +44,16 @@ public class treewidth {
 
    
     
-
+ 
    
    static void solve(Node node, Map<Integer, Set<Integer>> graph) {
         for (Node child : node.children) {
             solve(child, graph);
         }
-        int totalMasks = 1 << node.bag.size();
-
-        for (int mask = 0; mask < totalMasks; mask++) {
+        int totalMasks = 1 << node.bag.size(); // shifts by bag siz to get the count of all possible subsets 
+        //int totalMasks = (int) Math.pow(2, node.bag.size());  
+        
+        for (int mask = 0; mask < totalMasks; mask++) { //every subset of the bag
             if (independent(mask,node, graph)) {
                 int value = Integer.bitCount(mask);
                 boolean possible = true;
@@ -75,9 +61,8 @@ public class treewidth {
                 for (Node child : node.children) {
                     int best = -1;
 
-
                     List<Integer> common = intersection(node, child);
-                     for (int childMask : child.score.keySet()) { //each subset 
+                    for (int childMask : child.score.keySet()) { //each subset 
                         int commonCount = 0;
                         boolean sameResult = true;
 
@@ -92,7 +77,6 @@ public class treewidth {
                                 sameResult = false;
                                 break;
                             }
-
                             if (selected) {
                                 commonCount++;
                             }
@@ -121,11 +105,11 @@ public class treewidth {
     static Node buildTree(int current,int parent, Map<Integer, Node> nodes,Map<Integer, List<Integer>> edges) {
        Node node = nodes.get(current);
        for (int neighbor : edges.get(current)) {
-           if (neighbor == parent) {
-               continue;
+           if (neighbor != parent) {
+                Node child = buildTree(neighbor, current, nodes, edges);
+                node.children.add(child);
            }
-           Node child = buildTree(neighbor, current, nodes, edges);
-           node.children.add(child);
+           
        }
        return node;
     }
@@ -136,21 +120,20 @@ public class treewidth {
         String line;
         while ((line = reader.readLine()) != null) {
             line = line.trim();
-            if (line.isEmpty() || line.startsWith("c")) {
-                continue;
-            }
-            String[] parts = line.split("\\s+");
-            if (parts[0].equals("p")) {
-                n = Integer.parseInt(parts[2]);
-                for (int i = 1; i <= n; i++) {
-                graph.put(i, new HashSet<>());
+            if (!line.isEmpty() && !line.startsWith("c")) {
+                 String[] parts = line.split("\\s+");
+                if (parts[0].equals("p")) {
+                    n = Integer.parseInt(parts[2]);
+                    for (int i = 1; i <= n; i++) {
+                    graph.put(i, new HashSet<>());
+                    }
+                } else {
+                    int u = Integer.parseInt(parts[0]);
+                    int v = Integer.parseInt(parts[1]);
+
+                    graph.get(u).add(v);
+                    graph.get(v).add(u);
                 }
-            } else {
-                int u = Integer.parseInt(parts[0]);
-                int v = Integer.parseInt(parts[1]);
-                
-                graph.get(u).add(v);
-                graph.get(v).add(u);
             }
         }
         
@@ -161,27 +144,26 @@ public class treewidth {
         int maxBagSize = 0;
         while ((line = reader.readLine()) != null) {
             line = line.trim();
-            if (line.isEmpty() || line.startsWith("c") || line.startsWith("s")) {
-                continue;
-            }
-            String[] parts = line.split("\\s+");
-            if (parts[0].equals("b")) {
-                int id = Integer.parseInt(parts[1]);
-                Set<Integer> bag = new HashSet<>();
+            if (!line.isEmpty() && !line.startsWith("c") && !line.startsWith("s")) {
+                    String[] parts = line.split("\\s+");
+                    if (parts[0].equals("b")) {
+                        int id = Integer.parseInt(parts[1]);
+                    Set<Integer> bag = new HashSet<>();
 
-                for (int i = 2; i < parts.length; i++) {
-                    bag.add(Integer.parseInt(parts[i]));
+                    for (int i = 2; i < parts.length; i++) {
+                        bag.add(Integer.parseInt(parts[i]));
+                    }
+                    nodes.put(id, new Node(bag));
+                    edges.put(id, new ArrayList<>());
+                    maxBagSize = Math.max(maxBagSize, bag.size());
+                
+                } else {
+                    int u = Integer.parseInt(parts[0]);
+                    int v = Integer.parseInt(parts[1]);
+                
+                    edges.get(u).add(v);
+                    edges.get(v).add(u);
                 }
-                nodes.put(id, new Node(bag));
-                edges.put(id, new ArrayList<>());
-                maxBagSize = Math.max(maxBagSize, bag.size());
-            
-            } else {
-                int u = Integer.parseInt(parts[0]);
-                int v = Integer.parseInt(parts[1]);
-            
-                edges.get(u).add(v);
-                edges.get(v).add(u);
             }
         }
         reader.close();
